@@ -2,11 +2,14 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasTranslations;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
 class AboutSlide extends Model
 {
+    use HasTranslations;
+
     protected $fillable = [
         'title',
         'subtitle',
@@ -20,6 +23,10 @@ class AboutSlide extends Model
     protected function casts(): array
     {
         return [
+            'title' => 'array',
+            'subtitle' => 'array',
+            'tag' => 'array',
+            'description' => 'array',
             'is_active' => 'boolean',
             'sort_order' => 'integer',
         ];

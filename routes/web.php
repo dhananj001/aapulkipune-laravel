@@ -7,9 +7,19 @@ use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\HomeController;
 use Illuminate\Support\Facades\Route;
 
-// Public Website
-Route::get('/', [HomeController::class, 'index'])->name('home');
-Route::post('/inquiries', [HomeController::class, 'storeInquiry'])->name('inquiries.store');
+// Public Website (Marathi Default)
+Route::middleware('locale:mr')->group(function () {
+    Route::get('/', [HomeController::class, 'index'])->name('home');
+    Route::get('/gallery', [HomeController::class, 'gallery'])->name('gallery.index');
+    Route::post('/inquiries', [HomeController::class, 'storeInquiry'])->name('inquiries.store');
+});
+
+// Public Website (English)
+Route::prefix('en')->name('en.')->middleware('locale:en')->group(function () {
+    Route::get('/', [HomeController::class, 'index'])->name('home');
+    Route::get('/gallery', [HomeController::class, 'gallery'])->name('gallery.index');
+    Route::post('/inquiries', [HomeController::class, 'storeInquiry'])->name('inquiries.store');
+});
 
 // Admin Authentication
 Route::get('/admin/login', [AuthController::class, 'showLogin'])->name('admin.login');

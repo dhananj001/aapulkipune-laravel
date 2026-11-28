@@ -11,20 +11,49 @@ class AapulkiDynamicTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_homepage_renders_seeded_dynamic_content(): void
+    public function test_marathi_and_english_homepages_render_complete_localized_content(): void
     {
         $this->seed(DatabaseSeeder::class);
 
-        $response = $this->get('/');
+        $mr = $this->get('/');
+        $mr->assertStatus(200);
+        $mr->assertSee('आपुलकी');
+        $mr->assertSee('<span class="title-highlight">"आपुलकी"</span>', false);
+        $mr->assertSee('<strong>पुनर्वसन, शिक्षण आणि स्वावलंबनासाठी</strong>', false);
+        $mr->assertSee('श्री. मनोज नारायण दांडेकर');
+        $mr->assertSee('चिपळूण पूर मदत अभियान');
+        $mr->assertSee('शिक्षण व व्यावसायिक प्रशिक्षण');
 
-        $response->assertStatus(200);
-        $response->assertSee('आपुलकी');
-        $response->assertSee('श्री. मनोज नारायण दांडेकर');
-        $response->assertSee('चिपळूण पूर मदत अभियान');
-        $response->assertSee('शिक्षण व व्यावसायिक प्रशिक्षण');
+        $en = $this->get('/en');
+        $en->assertStatus(200);
+        $en->assertSee('Change is Possible.');
+        $en->assertSee('Shri Manoj Narayan Dandekar');
+        $en->assertSee('Rebuilding Dalvatane Village in Konkan After Devastating Floods');
+        $en->assertSee('Education &amp; Vocational Training', false);
     }
 
-    public function test_visitor_can_submit_inquiry(): void
+    public function test_gallery_pages_render_and_filter_in_both_languages(): void
+    {
+        $this->seed(DatabaseSeeder::class);
+
+        $this->get('/gallery')
+            ->assertStatus(200)
+            ->assertSee('लाभार्थी विद्यार्थ्यांचे कौतुक व सन्मान');
+
+        $this->get('/gallery?category=' . urlencode('विद्यार्थी सन्मान'))
+            ->assertStatus(200)
+            ->assertSee('लाभार्थी विद्यार्थ्यांचे कौतुक व सन्मान');
+
+        $this->get('/en/gallery')
+            ->assertStatus(200)
+            ->assertSee('Felicitation of Beneficiary Students');
+
+        $this->get('/en/gallery?category=' . urlencode('Student Felicitation'))
+            ->assertStatus(200)
+            ->assertSee('Felicitation of Beneficiary Students');
+    }
+
+    public function test_visitor_can_submit_inquiry_in_either_language(): void
     {
         $response = $this->post('/inquiries', [
             'name' => 'राहुल कुलकर्णी',
@@ -40,6 +69,15 @@ class AapulkiDynamicTest extends TestCase
             'phone' => '9876543210',
             'type' => 'contact',
         ]);
+
+        $enResponse = $this->post('/en/inquiries', [
+            'name' => 'Rahul Kulkarni',
+            'phone' => '9876543211',
+            'type' => 'donation_receipt',
+            'transaction_id' => 'UPI12345',
+        ]);
+
+        $enResponse->assertRedirect('/en#contact');
     }
 
     public function test_admin_routes_require_authentication_and_work_when_logged_in(): void
@@ -60,4 +98,3 @@ class AapulkiDynamicTest extends TestCase
         $this->actingAs($admin)->get('/admin/inquiries')->assertStatus(200);
     }
 }
-

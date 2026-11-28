@@ -15,28 +15,49 @@ use Illuminate\View\View;
 
 class ContentController extends Controller
 {
+    public const GALLERY_CATEGORIES = [
+        'student_felicitation' => ['mr' => 'विद्यार्थी सन्मान', 'en' => 'Student Felicitation'],
+        'institutional_aid' => ['mr' => 'संस्था सहाय्य', 'en' => 'Institutional Aid'],
+        'community_visits' => ['mr' => 'मान्यवर भेट', 'en' => 'Community Visits'],
+        'flood_relief' => ['mr' => 'पूर मदत कार्य', 'en' => 'Flood Relief'],
+        'education' => ['mr' => 'शिक्षण व प्रशिक्षण', 'en' => 'Education & Training'],
+        'events' => ['mr' => 'कार्यक्रम व संमेलन', 'en' => 'Events & Gatherings'],
+    ];
+
     // --- Gallery ---
     public function galleryIndex(): View
     {
         $items = GalleryItem::orderBy('sort_order')->orderByDesc('id')->get();
-        return view('admin.gallery', compact('items'));
+        $categories = self::GALLERY_CATEGORIES;
+        return view('admin.gallery', compact('items', 'categories'));
     }
 
     public function galleryStore(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'title' => ['required', 'string', 'max:255'],
-            'category' => ['nullable', 'string', 'max:100'],
+            'title_mr' => ['required', 'string', 'max:255'],
+            'title_en' => ['nullable', 'string', 'max:255'],
+            'category_preset' => ['nullable', 'string', 'max:60'],
+            'category_mr' => ['nullable', 'string', 'max:100'],
+            'category_en' => ['nullable', 'string', 'max:100'],
             'image' => ['required', 'image', 'max:4096'],
             'sort_order' => ['nullable', 'integer'],
         ]);
 
-        $path = $request->file('image')->store('gallery', 'public');
+        $preset = $validated['category_preset'] ?? '';
+        if ($preset !== '' && isset(self::GALLERY_CATEGORIES[$preset])) {
+            $category = self::GALLERY_CATEGORIES[$preset];
+        } else {
+            $category = [
+                'mr' => $validated['category_mr'] ?? '',
+                'en' => $validated['category_en'] ?? '',
+            ];
+        }
 
         GalleryItem::create([
-            'title' => $validated['title'],
-            'category' => $validated['category'] ?? null,
-            'image_path' => $path,
+            'title' => ['mr' => $validated['title_mr'], 'en' => $validated['title_en'] ?? ''],
+            'category' => $category,
+            'image_path' => $request->file('image')->store('gallery', 'public'),
             'sort_order' => $validated['sort_order'] ?? 0,
             'is_active' => $request->boolean('is_active', true),
         ]);
@@ -67,13 +88,16 @@ class ContentController extends Controller
     {
         $validated = $request->validate([
             'icon' => ['required', 'string', 'max:20'],
-            'title' => ['required', 'string', 'max:255'],
-            'description' => ['required', 'string'],
-            'features_text' => ['nullable', 'string'],
+            'title_mr' => ['required', 'string', 'max:255'],
+            'title_en' => ['nullable', 'string', 'max:255'],
+            'description_mr' => ['required', 'string'],
+            'description_en' => ['nullable', 'string'],
+            'features_mr' => ['nullable', 'string'],
+            'features_en' => ['nullable', 'string'],
             'sort_order' => ['nullable', 'integer'],
         ]);
 
-        $features = collect(preg_split("/\r\n|\n|\r/", $validated['features_text'] ?? ''))
+        $parseLines = fn (?string $text) => collect(preg_split("/\r\n|\n|\r/", $text ?? ''))
             ->map(fn ($line) => trim($line))
             ->filter()
             ->values()
@@ -81,9 +105,9 @@ class ContentController extends Controller
 
         Program::create([
             'icon' => $validated['icon'],
-            'title' => $validated['title'],
-            'description' => $validated['description'],
-            'features' => $features,
+            'title' => ['mr' => $validated['title_mr'], 'en' => $validated['title_en'] ?? ''],
+            'description' => ['mr' => $validated['description_mr'], 'en' => $validated['description_en'] ?? ''],
+            'features' => ['mr' => $parseLines($validated['features_mr'] ?? ''), 'en' => $parseLines($validated['features_en'] ?? '')],
             'sort_order' => $validated['sort_order'] ?? 0,
             'is_active' => $request->boolean('is_active', true),
         ]);
@@ -95,13 +119,16 @@ class ContentController extends Controller
     {
         $validated = $request->validate([
             'icon' => ['required', 'string', 'max:20'],
-            'title' => ['required', 'string', 'max:255'],
-            'description' => ['required', 'string'],
-            'features_text' => ['nullable', 'string'],
+            'title_mr' => ['required', 'string', 'max:255'],
+            'title_en' => ['nullable', 'string', 'max:255'],
+            'description_mr' => ['required', 'string'],
+            'description_en' => ['nullable', 'string'],
+            'features_mr' => ['nullable', 'string'],
+            'features_en' => ['nullable', 'string'],
             'sort_order' => ['nullable', 'integer'],
         ]);
 
-        $features = collect(preg_split("/\r\n|\n|\r/", $validated['features_text'] ?? ''))
+        $parseLines = fn (?string $text) => collect(preg_split("/\r\n|\n|\r/", $text ?? ''))
             ->map(fn ($line) => trim($line))
             ->filter()
             ->values()
@@ -109,9 +136,9 @@ class ContentController extends Controller
 
         $program->update([
             'icon' => $validated['icon'],
-            'title' => $validated['title'],
-            'description' => $validated['description'],
-            'features' => $features,
+            'title' => ['mr' => $validated['title_mr'], 'en' => $validated['title_en'] ?? ''],
+            'description' => ['mr' => $validated['description_mr'], 'en' => $validated['description_en'] ?? ''],
+            'features' => ['mr' => $parseLines($validated['features_mr'] ?? ''), 'en' => $parseLines($validated['features_en'] ?? '')],
             'sort_order' => $validated['sort_order'] ?? 0,
             'is_active' => $request->boolean('is_active'),
         ]);
@@ -135,10 +162,14 @@ class ContentController extends Controller
     public function campaignsStore(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'badge' => ['required', 'string', 'max:100'],
-            'date_label' => ['nullable', 'string', 'max:120'],
-            'title' => ['required', 'string', 'max:255'],
-            'content' => ['required', 'string'],
+            'badge_mr' => ['required', 'string', 'max:100'],
+            'badge_en' => ['nullable', 'string', 'max:100'],
+            'date_label_mr' => ['nullable', 'string', 'max:120'],
+            'date_label_en' => ['nullable', 'string', 'max:120'],
+            'title_mr' => ['required', 'string', 'max:255'],
+            'title_en' => ['nullable', 'string', 'max:255'],
+            'content_mr' => ['required', 'string'],
+            'content_en' => ['nullable', 'string'],
             'image' => ['required', 'image', 'max:4096'],
             'stat1_val' => ['nullable', 'string', 'max:40'],
             'stat1_lbl' => ['nullable', 'string', 'max:80'],
@@ -148,7 +179,7 @@ class ContentController extends Controller
             'stat3_lbl' => ['nullable', 'string', 'max:80'],
         ]);
 
-        $stats = collect([1, 2, 3])->map(fn ($i) => [
+        $statsList = collect([1, 2, 3])->map(fn ($i) => [
             'value' => $validated["stat{$i}_val"] ?? '',
             'label' => $validated["stat{$i}_lbl"] ?? '',
         ])->filter(fn ($s) => $s['value'] !== '' || $s['label'] !== '')->values()->all();
@@ -158,12 +189,12 @@ class ContentController extends Controller
         }
 
         Campaign::create([
-            'badge' => $validated['badge'],
-            'date_label' => $validated['date_label'] ?? null,
-            'title' => $validated['title'],
-            'content' => $validated['content'],
+            'badge' => ['mr' => $validated['badge_mr'], 'en' => $validated['badge_en'] ?? ''],
+            'date_label' => ['mr' => $validated['date_label_mr'] ?? '', 'en' => $validated['date_label_en'] ?? ''],
+            'title' => ['mr' => $validated['title_mr'], 'en' => $validated['title_en'] ?? ''],
+            'content' => ['mr' => $validated['content_mr'], 'en' => $validated['content_en'] ?? ''],
             'image_path' => $request->file('image')->store('campaigns', 'public'),
-            'stats' => $stats,
+            'stats' => ['mr' => $statsList, 'en' => $statsList],
             'is_featured' => $request->boolean('is_featured', true),
             'is_active' => true,
         ]);
@@ -194,16 +225,23 @@ class ContentController extends Controller
     public function trusteesStore(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'name' => ['required', 'string', 'max:255'],
-            'role' => ['nullable', 'string', 'max:255'],
-            'note' => ['nullable', 'string', 'max:255'],
+            'name_mr' => ['required', 'string', 'max:255'],
+            'name_en' => ['nullable', 'string', 'max:255'],
+            'role_mr' => ['nullable', 'string', 'max:255'],
+            'role_en' => ['nullable', 'string', 'max:255'],
+            'note_mr' => ['nullable', 'string', 'max:255'],
+            'note_en' => ['nullable', 'string', 'max:255'],
             'initials' => ['nullable', 'string', 'max:5'],
             'type' => ['required', 'in:governing_body,pillar'],
             'sort_order' => ['nullable', 'integer'],
         ]);
 
         Trustee::create([
-            ...$validated,
+            'name' => ['mr' => $validated['name_mr'], 'en' => $validated['name_en'] ?? ''],
+            'role' => ['mr' => $validated['role_mr'] ?? '', 'en' => $validated['role_en'] ?? ''],
+            'note' => ['mr' => $validated['note_mr'] ?? '', 'en' => $validated['note_en'] ?? ''],
+            'initials' => $validated['initials'] ?? null,
+            'type' => $validated['type'],
             'sort_order' => $validated['sort_order'] ?? 0,
             'is_active' => true,
         ]);
@@ -227,19 +265,23 @@ class ContentController extends Controller
     public function slidesStore(Request $request): RedirectResponse
     {
         $validated = $request->validate([
-            'title' => ['required', 'string', 'max:120'],
-            'subtitle' => ['nullable', 'string', 'max:120'],
-            'tag' => ['required', 'string', 'max:120'],
-            'description' => ['required', 'string', 'max:255'],
+            'title_mr' => ['required', 'string', 'max:120'],
+            'title_en' => ['nullable', 'string', 'max:120'],
+            'subtitle_mr' => ['nullable', 'string', 'max:120'],
+            'subtitle_en' => ['nullable', 'string', 'max:120'],
+            'tag_mr' => ['required', 'string', 'max:120'],
+            'tag_en' => ['nullable', 'string', 'max:120'],
+            'description_mr' => ['required', 'string', 'max:255'],
+            'description_en' => ['nullable', 'string', 'max:255'],
             'image' => ['required', 'image', 'max:4096'],
             'sort_order' => ['nullable', 'integer'],
         ]);
 
         AboutSlide::create([
-            'title' => $validated['title'],
-            'subtitle' => $validated['subtitle'] ?? null,
-            'tag' => $validated['tag'],
-            'description' => $validated['description'],
+            'title' => ['mr' => $validated['title_mr'], 'en' => $validated['title_en'] ?? ''],
+            'subtitle' => ['mr' => $validated['subtitle_mr'] ?? '', 'en' => $validated['subtitle_en'] ?? ''],
+            'tag' => ['mr' => $validated['tag_mr'], 'en' => $validated['tag_en'] ?? ''],
+            'description' => ['mr' => $validated['description_mr'], 'en' => $validated['description_en'] ?? ''],
             'image_path' => $request->file('image')->store('slides', 'public'),
             'sort_order' => $validated['sort_order'] ?? 0,
             'is_active' => true,
@@ -273,4 +315,3 @@ class ContentController extends Controller
         return back()->with('success', 'Inquiry deleted.');
     }
 }
-

@@ -2,11 +2,14 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasTranslations;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
 class GalleryItem extends Model
 {
+    use HasTranslations;
+
     protected $fillable = [
         'title',
         'category',
@@ -18,6 +21,8 @@ class GalleryItem extends Model
     protected function casts(): array
     {
         return [
+            'title' => 'array',
+            'category' => 'array',
             'is_active' => 'boolean',
             'sort_order' => 'integer',
         ];

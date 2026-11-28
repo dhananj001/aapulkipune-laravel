@@ -1491,16 +1491,22 @@ button {
 .gallery-overlay {
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(0,0,0,0) 40%, rgba(0,0,0,0.85) 100%);
+  background: linear-gradient(180deg, rgba(0,0,0,0) 35%, rgba(0,0,0,0.88) 100%);
   display: flex;
-  align-items: flex-end;
-  padding: 1.25rem;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: flex-start;
+  gap: 0.45rem;
+  padding: 1.35rem;
   color: #FFFFFF;
 }
 
 .gallery-overlay h4 {
-  font-size: 0.95rem;
+  font-size: 1rem;
   font-weight: 600;
+  line-height: 1.4;
+  margin: 0;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.45);
 }
 
 /* ==========================================================================
@@ -1959,4 +1965,290 @@ button {
     width: 25px;
     height: 25px;
   }
+}
+
+/* ==========================================================================
+   CONTACT & DONATION RECEIPT INQUIRY FORM (Dynamic Laravel Section)
+   ========================================================================== */
+.inquiry-card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-card-border);
+  border-radius: var(--radius-lg);
+  padding: 2.25rem;
+  box-shadow: var(--shadow-md);
+}
+
+.inquiry-card-head {
+  margin-bottom: 1.5rem;
+}
+
+.inquiry-card-head h4 {
+  font-family: var(--font-marathi-heading);
+  font-size: 1.4rem;
+  color: var(--color-text-main);
+  margin-bottom: 0.35rem;
+}
+
+.inquiry-card-head p {
+  font-size: 0.925rem;
+  color: var(--color-text-muted);
+}
+
+.inquiry-type-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+  background: var(--color-bg-alt);
+  padding: 0.35rem;
+  border-radius: var(--radius-sm);
+  margin-bottom: 1.25rem;
+}
+
+.inquiry-type-tab {
+  position: relative;
+  text-align: center;
+  padding: 0.55rem 0.75rem;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  transition: var(--transition-fast);
+}
+
+.inquiry-type-tab input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.inquiry-type-tab.active {
+  background: var(--color-surface);
+  color: var(--color-primary);
+  box-shadow: var(--shadow-sm);
+}
+
+.inquiry-form-grid {
+  display: grid;
+  gap: 1rem;
+}
+
+.inquiry-row-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.85rem;
+}
+
+.inquiry-field label {
+  display: block;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--color-text-main);
+  margin-bottom: 0.35rem;
+}
+
+.inquiry-field input,
+.inquiry-field textarea {
+  width: 100%;
+  padding: 0.7rem 0.9rem;
+  border: 1px solid rgba(44, 42, 41, 0.16);
+  border-radius: var(--radius-sm);
+  font-family: inherit;
+  font-size: 0.95rem;
+  color: var(--color-text-main);
+  background: var(--color-bg);
+  transition: border-color var(--transition-fast), background-color var(--transition-fast);
+}
+
+.inquiry-field input:focus,
+.inquiry-field textarea:focus {
+  outline: none;
+  border-color: var(--color-primary);
+  background: var(--color-surface);
+}
+
+.inquiry-alert-success {
+  background: var(--color-emerald-light);
+  border: 1px solid rgba(27, 77, 62, 0.25);
+  color: var(--color-emerald);
+  padding: 0.85rem 1rem;
+  border-radius: var(--radius-sm);
+  margin-bottom: 1.25rem;
+  font-weight: 600;
+  font-size: 0.925rem;
+}
+
+.inquiry-alert-error {
+  background: var(--color-primary-light);
+  border: 1px solid rgba(192, 57, 43, 0.25);
+  color: var(--color-primary-dark);
+  padding: 0.85rem 1rem;
+  border-radius: var(--radius-sm);
+  margin-bottom: 1.25rem;
+  font-size: 0.9rem;
+}
+
+@media (max-width: 640px) {
+  .inquiry-card { padding: 1.5rem; }
+  .inquiry-row-2, .inquiry-type-tabs { grid-template-columns: 1fr; }
+}
+
+/* ==========================================================================
+   DEDICATED GALLERY PAGE & LIGHTBOX
+   ========================================================================== */
+.gallery-page-hero {
+  background: var(--color-bg-alt);
+  padding: 4rem 0 3rem;
+  border-bottom: 1px solid var(--color-card-border);
+  text-align: center;
+}
+
+.gallery-page-hero h1 {
+  font-family: var(--font-marathi-heading);
+  font-size: clamp(2rem, 4vw, 2.85rem);
+  color: var(--color-text-main);
+  margin: 0.75rem 0 0.5rem;
+}
+
+.gallery-filter-bar {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-bottom: 2.25rem;
+}
+
+.gallery-filter-pill {
+  padding: 0.5rem 1.15rem;
+  border-radius: 999px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--color-text-muted);
+  background: var(--color-surface);
+  border: 1px solid rgba(44, 42, 41, 0.12);
+  transition: var(--transition-fast);
+}
+
+.gallery-filter-pill:hover {
+  border-color: var(--color-primary);
+  color: var(--color-primary);
+}
+
+.gallery-filter-pill.active {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: #FFFFFF;
+}
+
+.gallery-card-interactive {
+  cursor: pointer;
+}
+
+.gallery-cat-tag {
+  display: inline-block;
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: #F8C471;
+  background: rgba(248, 196, 113, 0.16);
+  border: 1px solid rgba(248, 196, 113, 0.35);
+  padding: 0.18rem 0.65rem;
+  border-radius: 999px;
+  line-height: 1.3;
+}
+
+.lightbox-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(20, 17, 15, 0.9);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 1.5rem;
+  z-index: 2000;
+}
+
+.lightbox-backdrop.open {
+  display: flex;
+}
+
+.lightbox-dialog {
+  max-width: 900px;
+  width: 100%;
+  background: #1E1C1A;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.lightbox-dialog img {
+  width: 100%;
+  max-height: 75vh;
+  object-fit: contain;
+  background: #12100E;
+}
+
+.lightbox-caption {
+  padding: 1rem 1.25rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  color: #FFFFFF;
+}
+
+.lightbox-close {
+  color: #FFFFFF;
+  background: rgba(255, 255, 255, 0.12);
+  padding: 0.4rem 0.85rem;
+  border-radius: 6px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+/* Language Switcher */
+.lang-switcher {
+  display: inline-flex;
+  align-items: center;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 999px;
+  padding: 2px;
+  gap: 2px;
+}
+
+.lang-btn {
+  padding: 2px 9px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #DDD5CC;
+  line-height: 1.4;
+}
+
+.lang-btn:hover {
+  color: #FFFFFF;
+}
+
+.lang-btn.active {
+  background: var(--color-primary);
+  color: #FFFFFF;
+}
+
+/* ==========================================================================
+   ENGLISH LOCALE TYPOGRAPHY POLISH
+   ========================================================================== */
+html[lang="en"] body {
+  font-family: var(--font-sans);
+}
+
+html[lang="en"] .hero-main-title,
+html[lang="en"] .section-title,
+html[lang="en"] .donate-title,
+html[lang="en"] .gallery-page-hero h1 {
+  font-family: 'Playfair Display', Georgia, serif;
+  letter-spacing: -0.02em;
+}
+
+html[lang="en"] .hero-main-title {
+  line-height: 1.12;
 }

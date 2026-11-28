@@ -2,11 +2,14 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasTranslations;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
 class Program extends Model
 {
+    use HasTranslations;
+
     protected $fillable = [
         'icon',
         'title',
@@ -19,6 +22,8 @@ class Program extends Model
     protected function casts(): array
     {
         return [
+            'title' => 'array',
+            'description' => 'array',
             'features' => 'array',
             'is_active' => 'boolean',
             'sort_order' => 'integer',

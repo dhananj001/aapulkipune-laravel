@@ -17,13 +17,14 @@ class HomeController extends Controller
 {
     public function index(): View
     {
-        $settings = SiteSetting::getAllCached();
+        $settings = SiteSetting::getLocalizedAll();
         $slides = AboutSlide::active()->get();
         $programs = Program::active()->get();
         $campaign = Campaign::active()->first();
         $governingTrustees = Trustee::active()->where('type', 'governing_body')->get();
         $pillars = Trustee::active()->where('type', 'pillar')->get();
-        $galleryItems = GalleryItem::active()->get();
+        $galleryItems = GalleryItem::active()->take(3)->get();
+        $totalGalleryCount = GalleryItem::active()->count();
 
         return view('home', compact(
             'settings',
@@ -32,8 +33,29 @@ class HomeController extends Controller
             'campaign',
             'governingTrustees',
             'pillars',
-            'galleryItems'
+            'galleryItems',
+            'totalGalleryCount'
         ));
+    }
+
+    public function gallery(Request $request): View
+    {
+        $settings = SiteSetting::getLocalizedAll();
+        $allItems = GalleryItem::active()->get();
+
+        $categories = $allItems
+            ->map(fn (GalleryItem $item) => $item->t('category'))
+            ->filter(fn ($cat) => is_string($cat) && trim($cat) !== '')
+            ->unique()
+            ->values();
+
+        $activeCategory = $request->query('category');
+
+        $galleryItems = $activeCategory
+            ? $allItems->filter(fn (GalleryItem $item) => $item->t('category') === $activeCategory)->values()
+            : $allItems;
+
+        return view('gallery', compact('settings', 'galleryItems', 'categories', 'activeCategory'));
     }
 
     public function storeInquiry(Request $request): RedirectResponse
@@ -50,10 +72,11 @@ class HomeController extends Controller
 
         Inquiry::create($validated);
 
-        return redirect('/#contact')->with(
+        $redirectTarget = app()->getLocale() === 'en' ? '/en#contact' : '/#contact';
+
+        return redirect($redirectTarget)->with(
             'inquiry_success',
-            'तुमचा संदेश यशस्वीरित्या नोंदवला गेला आहे. आपुलकीची टीम लवकरच संपर्क साधेल.'
+            __('form.success')
         );
     }
 }
-

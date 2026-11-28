@@ -2,11 +2,14 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasTranslations;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
 class Trustee extends Model
 {
+    use HasTranslations;
+
     protected $fillable = [
         'name',
         'role',
@@ -20,6 +23,9 @@ class Trustee extends Model
     protected function casts(): array
     {
         return [
+            'name' => 'array',
+            'role' => 'array',
+            'note' => 'array',
             'is_active' => 'boolean',
             'sort_order' => 'integer',
         ];

@@ -2,11 +2,14 @@
 
 namespace App\Models;
 
+use App\Models\Concerns\HasTranslations;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 
 class Campaign extends Model
 {
+    use HasTranslations;
+
     protected $fillable = [
         'badge',
         'date_label',
@@ -22,6 +25,10 @@ class Campaign extends Model
     protected function casts(): array
     {
         return [
+            'badge' => 'array',
+            'date_label' => 'array',
+            'title' => 'array',
+            'content' => 'array',
             'stats' => 'array',
             'is_featured' => 'boolean',
             'is_active' => 'boolean',
