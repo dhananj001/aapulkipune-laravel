@@ -24,7 +24,7 @@
         rel="stylesheet">
 
     <!-- Main Stylesheet -->
-    <link rel="stylesheet" href="{{ asset('assets/css/style.css?v=4.7') }}">
+    <link rel="stylesheet" href="{{ asset('assets/css/style.css?v=4.8') }}">
     <link rel="icon" type="image/png" href="{{ asset('assets/images/logo.png') }}">
 </head>
 
@@ -106,8 +106,17 @@
         <!-- Immersive Full-Viewport Hero Section -->
         <section class="immersive-hero" id="home">
             <div class="hero-bg-media">
-                <img src="{{ $mediaUrl($settings['hero_image'] ?? null, 'assets/images/hero_immersive.jpg') }}"
-                    alt="Aapulki Children Education & Rehabilitation" class="hero-bg-photo">
+                @php
+                    $heroDesktop = $mediaUrl($settings['hero_image'] ?? null, 'assets/images/hero_immersive.jpg');
+                    $isDefaultHero = empty($settings['hero_image']) || $settings['hero_image'] === 'assets/images/hero_immersive.jpg';
+                @endphp
+                <picture>
+                    @if ($isDefaultHero)
+                        <source media="(max-width: 768px)" srcset="{{ asset('assets/images/hero_immersive_mobile.jpg') }}">
+                    @endif
+                    <img src="{{ $heroDesktop }}"
+                        alt="Aapulki Children Education & Rehabilitation" class="hero-bg-photo">
+                </picture>
                 <div class="hero-overlay-dark"></div>
             </div>
 
@@ -181,6 +190,18 @@
                         <div class="story-highlight-box">
                             <h4>{{ $settings['about_highlight_title'] ?? '' }}</h4>
                             <p>{{ $settings['about_highlight_text'] ?? '' }}</p>
+                        </div>
+
+                        <div style="margin-top: 1.5rem;">
+                            <a href="{{ asset('assets/docs/Apulki-Brochure.pdf') }}" target="_blank" rel="noopener" class="btn-brochure-outline">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                                    <polyline points="14 2 14 8 20 8"></polyline>
+                                    <line x1="12" y1="18" x2="12" y2="12"></line>
+                                    <polyline points="9 15 12 18 15 15"></polyline>
+                                </svg>
+                                {{ __('cta.brochure_pdf') }}
+                            </a>
                         </div>
                     </div>
 
@@ -310,10 +331,18 @@
                 <div class="trustees-grid">
                     @foreach ($governingTrustees as $trustee)
                         <div class="trustee-card">
-                            <div class="trustee-avatar">{{ $trustee->initials ?: mb_substr($trustee->t('name'), 0, 2) }}</div>
-                            <div class="trustee-name">{{ $trustee->t('name') }}</div>
-                            <div class="trustee-role">{{ $trustee->t('role') }}</div>
-                            <div class="trustee-note">{{ $trustee->t('note') }}</div>
+                            <div class="trustee-avatar {{ $trustee->photo_url ? 'has-photo' : '' }}">
+                                @if ($trustee->photo_url)
+                                    <img src="{{ $trustee->photo_url }}" alt="{{ $trustee->t('name') }}">
+                                @else
+                                    {{ $trustee->initials ?: mb_substr($trustee->t('name'), 0, 2) }}
+                                @endif
+                            </div>
+                            <div class="trustee-info">
+                                <div class="trustee-name">{{ $trustee->t('name') }}</div>
+                                <div class="trustee-role">{{ $trustee->t('role') }}</div>
+                                <div class="trustee-note">{{ $trustee->t('note') }}</div>
+                            </div>
                         </div>
                     @endforeach
                 </div>
@@ -374,21 +403,89 @@
                         <p style="font-size: 0.85rem; color: #A69E96;">
                             * {{ $settings['donate_note'] ?? '' }}
                         </p>
+
+                        <div class="donate-80g-box">
+                            <div class="donate-80g-badge">80G</div>
+                            <div>
+                                <strong>{{ __('donate.80g_title') }}</strong>
+                                <p>{{ __('donate.80g_note') }}</p>
+                            </div>
+                        </div>
+
+                        <div style="margin-top: 1.25rem;">
+                            <a href="{{ asset('assets/docs/Apulki-Brochure.pdf') }}" target="_blank" rel="noopener" class="btn-brochure-dark">
+                                <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                                    <polyline points="14 2 14 8 20 8"></polyline>
+                                    <line x1="12" y1="18" x2="12" y2="12"></line>
+                                    <polyline points="9 15 12 18 15 15"></polyline>
+                                </svg>
+                                {{ __('cta.brochure_pdf') }}
+                            </a>
+                        </div>
                     </div>
 
+                    @php
+                        $donateQrUrl = $mediaUrl($settings['donate_qr_image'] ?? null, 'assets/images/qr-donate.jpeg');
+                    @endphp
                     <div class="donate-qr-wrapper">
                         <h3>{{ __('donate.qr_title') }}</h3>
                         <p>{{ __('donate.qr_sub') }}</p>
 
-                        <div class="qr-image-frame">
-                            <img src="{{ $mediaUrl($settings['donate_qr_image'] ?? null, 'assets/images/qr-donate.jpeg') }}"
-                                alt="Aapulki Donation UPI QR Code">
+                        <button type="button" class="qr-image-frame qr-clickable" onclick="openQrModal()" aria-label="{{ __('donate.qr_fullscreen') }}">
+                            <img src="{{ $donateQrUrl }}" alt="Aapulki Donation UPI QR Code">
+                        </button>
+
+                        <div class="qr-actions-row">
+                            <button type="button" class="btn-qr-fullscreen" onclick="openQrModal()">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <polyline points="15 3 21 3 21 9"></polyline>
+                                    <polyline points="9 21 3 21 3 15"></polyline>
+                                    <line x1="21" y1="3" x2="14" y2="10"></line>
+                                    <line x1="3" y1="21" x2="10" y2="14"></line>
+                                </svg>
+                                {{ __('donate.qr_fullscreen') }}
+                            </button>
                         </div>
 
                         <div class="upi-apps-row">
                             <span>Google Pay</span> • <span>PhonePe</span> • <span>PayTM</span> • <span>BHIM</span>
                         </div>
                     </div>
+
+                    <!-- Full-Screen Scannable QR Modal -->
+                    <div id="qrFullscreenModal" class="qr-modal" role="dialog" aria-modal="true" aria-labelledby="qrModalTitle" onclick="if (event.target === this) closeQrModal()">
+                        <div class="qr-modal-card">
+                            <div class="qr-modal-head">
+                                <h4 id="qrModalTitle">{{ __('donate.qr_title') }}</h4>
+                                <button type="button" class="qr-modal-close" onclick="closeQrModal()" aria-label="{{ __('donate.qr_close') }}">✕</button>
+                            </div>
+                            <div class="qr-modal-body">
+                                <img src="{{ $donateQrUrl }}" alt="Aapulki Donation UPI QR Code Full Screen">
+                            </div>
+                            <div class="qr-modal-foot">
+                                <a href="{{ $donateQrUrl }}" download="Aapulki-Donate-QR.jpeg" class="btn-qr-download">{{ __('donate.qr_download') }}</a>
+                                <button type="button" class="btn-qr-close-text" onclick="closeQrModal()">{{ __('donate.qr_close') }}</button>
+                            </div>
+                        </div>
+                    </div>
+                    <script>
+                        function openQrModal() {
+                            const modal = document.getElementById('qrFullscreenModal');
+                            if (!modal) return;
+                            modal.classList.add('open');
+                            document.body.style.overflow = 'hidden';
+                        }
+                        function closeQrModal() {
+                            const modal = document.getElementById('qrFullscreenModal');
+                            if (!modal) return;
+                            modal.classList.remove('open');
+                            document.body.style.overflow = '';
+                        }
+                        document.addEventListener('keydown', function (e) {
+                            if (e.key === 'Escape') closeQrModal();
+                        });
+                    </script>
                 </div>
             </div>
         </section>
@@ -490,6 +587,8 @@
 
                         <form action="{{ $inquiryRoute }}" method="POST" class="inquiry-form-grid">
                             @csrf
+                            <input type="text" name="website" value="" tabindex="-1" autocomplete="off" aria-hidden="true"
+                                style="position:absolute;left:-9999px;opacity:0;height:0;width:0;pointer-events:none;">
                             <div class="inquiry-type-tabs" id="inquiryTypeTabs">
                                 <label class="inquiry-type-tab {{ old('type', 'contact') === 'contact' ? 'active' : '' }}">
                                     <input type="radio" name="type" value="contact" @checked(old('type', 'contact') === 'contact')>
@@ -580,6 +679,7 @@
                         <li><a href="#donate">{{ __('footer.bank_info') }}</a></li>
                         <li><a href="#donate">{{ __('footer.qr_donate') }}</a></li>
                         <li><a href="#contact">{{ __('footer.receipt_process') }}</a></li>
+                        <li><a href="{{ asset('assets/docs/Apulki-Brochure.pdf') }}" target="_blank" rel="noopener">{{ __('footer.brochure') }}</a></li>
                         <li><a href="{{ $settings['facebook_url'] ?? 'https://www.facebook.com/aapulkipune.org' }}" target="_blank" rel="noopener">{{ __('footer.facebook') }}</a></li>
                         <li><a href="{{ route('admin.login') }}">Admin Login</a></li>
                     </ul>

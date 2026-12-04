@@ -11,6 +11,7 @@ use App\Models\Program;
 use App\Models\Trustee;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
 class ContentController extends Controller
@@ -234,13 +235,19 @@ class ContentController extends Controller
             'initials' => ['nullable', 'string', 'max:5'],
             'type' => ['required', 'in:governing_body,pillar'],
             'sort_order' => ['nullable', 'integer'],
+            'photo' => ['nullable', 'image', 'max:4096'],
         ]);
+
+        $photoPath = $request->hasFile('photo')
+            ? $request->file('photo')->store('trustees', 'public')
+            : null;
 
         Trustee::create([
             'name' => ['mr' => $validated['name_mr'], 'en' => $validated['name_en'] ?? ''],
             'role' => ['mr' => $validated['role_mr'] ?? '', 'en' => $validated['role_en'] ?? ''],
             'note' => ['mr' => $validated['note_mr'] ?? '', 'en' => $validated['note_en'] ?? ''],
             'initials' => $validated['initials'] ?? null,
+            'photo_path' => $photoPath,
             'type' => $validated['type'],
             'sort_order' => $validated['sort_order'] ?? 0,
             'is_active' => true,
@@ -249,8 +256,56 @@ class ContentController extends Controller
         return back()->with('success', 'Trustee / Pillar added.');
     }
 
+    public function trusteesUpdate(Request $request, Trustee $trustee): RedirectResponse
+    {
+        $validated = $request->validate([
+            'name_mr' => ['required', 'string', 'max:255'],
+            'name_en' => ['nullable', 'string', 'max:255'],
+            'role_mr' => ['nullable', 'string', 'max:255'],
+            'role_en' => ['nullable', 'string', 'max:255'],
+            'note_mr' => ['nullable', 'string', 'max:255'],
+            'note_en' => ['nullable', 'string', 'max:255'],
+            'initials' => ['nullable', 'string', 'max:5'],
+            'type' => ['required', 'in:governing_body,pillar'],
+            'sort_order' => ['nullable', 'integer'],
+            'photo' => ['nullable', 'image', 'max:4096'],
+        ]);
+
+        $photoPath = $trustee->photo_path;
+
+        if ($request->boolean('remove_photo') && $photoPath) {
+            if (!str_starts_with($photoPath, 'assets/')) {
+                Storage::disk('public')->delete($photoPath);
+            }
+            $photoPath = null;
+        }
+
+        if ($request->hasFile('photo')) {
+            if ($photoPath && !str_starts_with($photoPath, 'assets/')) {
+                Storage::disk('public')->delete($photoPath);
+            }
+            $photoPath = $request->file('photo')->store('trustees', 'public');
+        }
+
+        $trustee->update([
+            'name' => ['mr' => $validated['name_mr'], 'en' => $validated['name_en'] ?? ''],
+            'role' => ['mr' => $validated['role_mr'] ?? '', 'en' => $validated['role_en'] ?? ''],
+            'note' => ['mr' => $validated['note_mr'] ?? '', 'en' => $validated['note_en'] ?? ''],
+            'initials' => $validated['initials'] ?? null,
+            'photo_path' => $photoPath,
+            'type' => $validated['type'],
+            'sort_order' => $validated['sort_order'] ?? 0,
+            'is_active' => $request->boolean('is_active', true),
+        ]);
+
+        return back()->with('success', 'Member updated.');
+    }
+
     public function trusteesDestroy(Trustee $trustee): RedirectResponse
     {
+        if ($trustee->photo_path && !str_starts_with($trustee->photo_path, 'assets/')) {
+            Storage::disk('public')->delete($trustee->photo_path);
+        }
         $trustee->delete();
         return back()->with('success', 'Entry deleted.');
     }

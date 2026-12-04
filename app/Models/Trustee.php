@@ -15,10 +15,22 @@ class Trustee extends Model
         'role',
         'note',
         'initials',
+        'photo_path',
         'type',
         'sort_order',
         'is_active',
     ];
+
+    public function getPhotoUrlAttribute(): ?string
+    {
+        if (empty($this->photo_path)) {
+            return null;
+        }
+
+        return str_starts_with($this->photo_path, 'assets/')
+            ? asset($this->photo_path)
+            : asset('storage/' . $this->photo_path);
+    }
 
     protected function casts(): array
     {

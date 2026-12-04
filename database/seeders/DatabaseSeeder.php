@@ -16,13 +16,13 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        User::updateOrCreate(
-            ['email' => 'admin@aapulkipune.org'],
-            [
+        if (User::count() === 0) {
+            User::create([
                 'name' => 'Aapulki Admin',
+                'email' => 'admin@aapulkipune.org',
                 'password' => Hash::make('Aapulki@2026'),
-            ]
-        );
+            ]);
+        }
 
         SiteSetting::setMany([
             'site_name' => 'आपुलकी',
@@ -209,21 +209,22 @@ class DatabaseSeeder extends Seeder
 
         if (Trustee::count() === 0) {
             $governing = [
-                ['name' => ['mr' => 'श्री. मनोज नारायण दांडेकर', 'en' => 'Shri Manoj Narayan Dandekar'], 'role' => ['mr' => 'संस्थापक अध्यक्ष / कार्याध्यक्ष', 'en' => 'Founder President'], 'note' => ['mr' => 'माजी सुधारगृह विद्यार्थी व सामाजिक कार्यकर्ते', 'en' => 'Remand Home Alumnus & Social Worker'], 'initials' => 'MD', 'sort_order' => 1],
-                ['name' => ['mr' => 'श्री. राजेंद्र व्यंकटेश बेलवलकर', 'en' => 'Shri Rajendra Vyankatesh Belwalkar'], 'role' => ['mr' => 'सह-संस्थापक / उपाध्यक्ष', 'en' => 'Co-Founder / Vice President'], 'note' => ['mr' => 'माजी बालगृह विद्यार्थी व संघटक', 'en' => 'Children’s Home Alumnus & Organizer'], 'initials' => 'RB', 'sort_order' => 2],
+                ['name' => ['mr' => 'श्री. मनोज दांडेकर', 'en' => 'Shri Manoj Dandekar'], 'role' => ['mr' => 'संस्थापक अध्यक्ष', 'en' => 'Founder President'], 'note' => ['mr' => 'माजी सुधारगृह विद्यार्थी व सामाजिक कार्यकर्ते', 'en' => 'Remand Home Alumnus & Social Worker'], 'initials' => 'MD', 'sort_order' => 1],
+                ['name' => ['mr' => 'श्री. राजेंद्र व्यंकटेश बेलवलकर', 'en' => 'Shri Rajendra Vyankatesh Belwalkar'], 'role' => ['mr' => 'सचिव', 'en' => 'Secretary'], 'note' => ['mr' => 'माजी बालगृह विद्यार्थी व संघटक', 'en' => 'Children’s Home Alumnus & Organizer'], 'initials' => 'RB', 'sort_order' => 2],
                 ['name' => ['mr' => 'सौ. मेधा राजेंद्र बेलवलकर', 'en' => 'Smt. Medha Rajendra Belwalkar'], 'role' => ['mr' => 'खजिनदार', 'en' => 'Treasurer'], 'note' => ['mr' => 'आर्थिक नियोजन व व्यवस्थापन', 'en' => 'Financial Planning & Administration'], 'initials' => 'MB', 'sort_order' => 3],
-                ['name' => ['mr' => 'सौ. सुनिता अंकुश तिकोने', 'en' => 'Smt. Sunita Ankush Tikone'], 'role' => ['mr' => 'विश्वस्त / सदस्या', 'en' => 'Trustee / Member'], 'note' => ['mr' => 'बालकल्याण व महिला समन्वय', 'en' => 'Child Welfare & Women’s Coordination'], 'initials' => 'ST', 'sort_order' => 4],
+                ['name' => ['mr' => 'सौ. सुनिता अंकुश तिकोने', 'en' => 'Smt. Sunita Ankush Tikone'], 'role' => ['mr' => 'सदस्य', 'en' => 'Member'], 'note' => ['mr' => 'बालकल्याण व महिला समन्वय', 'en' => 'Child Welfare & Women’s Coordination'], 'initials' => 'ST', 'sort_order' => 4],
+                ['name' => ['mr' => 'श्रीमती अश्विनी नायर', 'en' => 'Smt. Ashwini Nair'], 'role' => ['mr' => 'सदस्य', 'en' => 'Member'], 'note' => ['mr' => 'कार्यकारी मंडळ सदस्य', 'en' => 'Executive Committee Member'], 'initials' => 'AN', 'sort_order' => 5],
+                ['name' => ['mr' => 'श्री. भिमराव लहू नाईक', 'en' => 'Shri Bhimrao Lahu Naik'], 'role' => ['mr' => 'सदस्य', 'en' => 'Member'], 'note' => ['mr' => 'कार्यकारी मंडळ सदस्य', 'en' => 'Executive Committee Member'], 'initials' => 'BN', 'sort_order' => 6],
+                ['name' => ['mr' => 'श्री. बाबू कांचन बोस', 'en' => 'Shri Babu Kanchan Bose'], 'role' => ['mr' => 'सदस्य', 'en' => 'Member'], 'note' => ['mr' => 'कार्यकारी मंडळ सदस्य', 'en' => 'Executive Committee Member'], 'initials' => 'BB', 'sort_order' => 7],
             ];
             foreach ($governing as $t) {
                 Trustee::create([...$t, 'type' => 'governing_body', 'is_active' => true]);
             }
 
             $pillars = [
+                ['mr' => 'डॉ. सुनीलकुमार लवटे', 'en' => 'Dr. Sunilkumar Lavate'],
                 ['mr' => 'सौ. इंदुमती जोंधळे', 'en' => 'Smt. Indumati Jondhale'],
-                ['mr' => 'श्री. विजय फळणीकर', 'en' => 'Shri Vijay Phalnikar'],
-                ['mr' => 'श्रीमती अश्विनी नायर', 'en' => 'Smt. Ashwini Nair'],
-                ['mr' => 'श्री. भीमराव लहू नाईक', 'en' => 'Shri Bhimrao Lahu Naik'],
-                ['mr' => 'श्री. बाबू कांचन बोस', 'en' => 'Shri Babu Kanchan Bose'],
+                ['mr' => 'श्री. विजय फळणीकर', 'en' => 'Shri Vijay Phalanikar'],
             ];
             foreach ($pillars as $i => $name) {
                 Trustee::create(['name' => $name, 'type' => 'pillar', 'sort_order' => $i + 1, 'is_active' => true]);

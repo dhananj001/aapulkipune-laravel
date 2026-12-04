@@ -10,10 +10,10 @@ return new class extends Migration
     {
         Schema::create('about_slides', function (Blueprint $table) {
             $table->id();
-            $table->string('title');
-            $table->string('subtitle')->nullable();
-            $table->string('tag');
-            $table->string('description');
+            $table->text('title');
+            $table->text('subtitle')->nullable();
+            $table->text('tag');
+            $table->text('description');
             $table->string('image_path');
             $table->unsignedInteger('sort_order')->default(0);
             $table->boolean('is_active')->default(true);

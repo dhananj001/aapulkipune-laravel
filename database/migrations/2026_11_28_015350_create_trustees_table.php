@@ -10,9 +10,9 @@ return new class extends Migration
     {
         Schema::create('trustees', function (Blueprint $table) {
             $table->id();
-            $table->string('name');
-            $table->string('role')->nullable();
-            $table->string('note')->nullable();
+            $table->text('name');
+            $table->text('role')->nullable();
+            $table->text('note')->nullable();
             $table->string('initials', 5)->nullable();
             $table->string('type')->default('governing_body'); // 'governing_body' or 'pillar'
             $table->unsignedInteger('sort_order')->default(0);

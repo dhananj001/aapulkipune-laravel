@@ -11,19 +11,19 @@ use Illuminate\Support\Facades\Route;
 Route::middleware('locale:mr')->group(function () {
     Route::get('/', [HomeController::class, 'index'])->name('home');
     Route::get('/gallery', [HomeController::class, 'gallery'])->name('gallery.index');
-    Route::post('/inquiries', [HomeController::class, 'storeInquiry'])->name('inquiries.store');
+    Route::post('/inquiries', [HomeController::class, 'storeInquiry'])->middleware('throttle:5,1')->name('inquiries.store');
 });
 
 // Public Website (English)
 Route::prefix('en')->name('en.')->middleware('locale:en')->group(function () {
     Route::get('/', [HomeController::class, 'index'])->name('home');
     Route::get('/gallery', [HomeController::class, 'gallery'])->name('gallery.index');
-    Route::post('/inquiries', [HomeController::class, 'storeInquiry'])->name('inquiries.store');
+    Route::post('/inquiries', [HomeController::class, 'storeInquiry'])->middleware('throttle:5,1')->name('inquiries.store');
 });
 
 // Admin Authentication
 Route::get('/admin/login', [AuthController::class, 'showLogin'])->name('admin.login');
-Route::post('/admin/login', [AuthController::class, 'login'])->name('admin.login.post');
+Route::post('/admin/login', [AuthController::class, 'login'])->middleware('throttle:5,1')->name('admin.login.post');
 Route::post('/admin/logout', [AuthController::class, 'logout'])->name('admin.logout');
 
 // Protected Admin Panel
@@ -49,6 +49,7 @@ Route::prefix('admin')->name('admin.')->middleware('auth')->group(function () {
 
     Route::get('/trustees', [ContentController::class, 'trusteesIndex'])->name('trustees.index');
     Route::post('/trustees', [ContentController::class, 'trusteesStore'])->name('trustees.store');
+    Route::put('/trustees/{trustee}', [ContentController::class, 'trusteesUpdate'])->name('trustees.update');
     Route::delete('/trustees/{trustee}', [ContentController::class, 'trusteesDestroy'])->name('trustees.destroy');
 
     Route::get('/gallery', [ContentController::class, 'galleryIndex'])->name('gallery.index');

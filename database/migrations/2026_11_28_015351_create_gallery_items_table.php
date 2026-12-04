@@ -10,8 +10,8 @@ return new class extends Migration
     {
         Schema::create('gallery_items', function (Blueprint $table) {
             $table->id();
-            $table->string('title');
-            $table->string('category')->nullable();
+            $table->text('title');
+            $table->text('category')->nullable();
             $table->string('image_path');
             $table->unsignedInteger('sort_order')->default(0);
             $table->boolean('is_active')->default(true);

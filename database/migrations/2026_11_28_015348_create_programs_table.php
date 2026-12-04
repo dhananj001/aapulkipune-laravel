@@ -11,7 +11,7 @@ return new class extends Migration
         Schema::create('programs', function (Blueprint $table) {
             $table->id();
             $table->string('icon', 20)->default('🎓');
-            $table->string('title');
+            $table->text('title');
             $table->text('description');
             $table->json('features')->nullable();
             $table->unsignedInteger('sort_order')->default(0);

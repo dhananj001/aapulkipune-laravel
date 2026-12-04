@@ -10,9 +10,9 @@ return new class extends Migration
     {
         Schema::create('campaigns', function (Blueprint $table) {
             $table->id();
-            $table->string('badge')->default('थेट ग्राउंड रिपोर्ट');
-            $table->string('date_label')->nullable();
-            $table->string('title');
+            $table->text('badge');
+            $table->text('date_label')->nullable();
+            $table->text('title');
             $table->text('content');
             $table->string('image_path');
             $table->json('stats')->nullable();

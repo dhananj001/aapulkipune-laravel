@@ -60,6 +60,13 @@ class HomeController extends Controller
 
     public function storeInquiry(Request $request): RedirectResponse
     {
+        $redirectTarget = app()->getLocale() === 'en' ? '/en#contact' : '/#contact';
+
+        // Silent honeypot check: bots that fill the hidden "website" field are ignored.
+        if ($request->filled('website')) {
+            return redirect($redirectTarget)->with('inquiry_success', __('form.success'));
+        }
+
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:120'],
             'phone' => ['required', 'string', 'max:30'],
@@ -71,8 +78,6 @@ class HomeController extends Controller
         ]);
 
         Inquiry::create($validated);
-
-        $redirectTarget = app()->getLocale() === 'en' ? '/en#contact' : '/#contact';
 
         return redirect($redirectTarget)->with(
             'inquiry_success',
