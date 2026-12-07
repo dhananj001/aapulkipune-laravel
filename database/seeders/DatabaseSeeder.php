@@ -4,7 +4,6 @@ namespace Database\Seeders;
 
 use App\Models\AboutSlide;
 use App\Models\Campaign;
-use App\Models\GalleryItem;
 use App\Models\Program;
 use App\Models\SiteSetting;
 use App\Models\Trustee;
@@ -231,28 +230,6 @@ class DatabaseSeeder extends Seeder
             }
         }
 
-        if (GalleryItem::count() === 0) {
-            GalleryItem::create([
-                'title' => ['mr' => 'लाभार्थी विद्यार्थ्यांचे कौतुक व सन्मान', 'en' => 'Felicitation of Beneficiary Students'],
-                'category' => ['mr' => 'विद्यार्थी सन्मान', 'en' => 'Student Felicitation'],
-                'image_path' => 'assets/images/community.jpeg',
-                'sort_order' => 1,
-                'is_active' => true,
-            ]);
-            GalleryItem::create([
-                'title' => ['mr' => 'अक्षरस्पर्श विद्यालय व इतर संस्थांना सहाय्य', 'en' => 'Support to Aksharsparsh School & Partner Homes'],
-                'category' => ['mr' => 'संस्था सहाय्य', 'en' => 'Institutional Aid'],
-                'image_path' => 'assets/images/volunteer-work.jpeg',
-                'sort_order' => 2,
-                'is_active' => true,
-            ]);
-            GalleryItem::create([
-                'title' => ['mr' => 'समविचारी सामाजिक संस्थांच्या मान्यवरांच्या भेटी', 'en' => 'Visits with Like-Minded Social Leaders'],
-                'category' => ['mr' => 'मान्यवर भेट', 'en' => 'Community Visits'],
-                'image_path' => 'assets/images/children-rehab.jpeg',
-                'sort_order' => 3,
-                'is_active' => true,
-            ]);
-        }
+        $this->call(GallerySeeder::class);
     }
 }

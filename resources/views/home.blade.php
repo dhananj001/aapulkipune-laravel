@@ -24,7 +24,7 @@
         rel="stylesheet">
 
     <!-- Main Stylesheet -->
-    <link rel="stylesheet" href="{{ asset('assets/css/style.css?v=4.8') }}">
+    <link rel="stylesheet" href="{{ asset('assets/css/style.css?v=5.3') }}">
     <link rel="icon" type="image/png" href="{{ asset('assets/images/logo.png') }}">
 </head>
 
@@ -328,23 +328,73 @@
                     <p class="section-subtext">{{ __('section.trustees_sub') }}</p>
                 </div>
 
-                <div class="trustees-grid">
-                    @foreach ($governingTrustees as $trustee)
-                        <div class="trustee-card">
-                            <div class="trustee-avatar {{ $trustee->photo_url ? 'has-photo' : '' }}">
-                                @if ($trustee->photo_url)
-                                    <img src="{{ $trustee->photo_url }}" alt="{{ $trustee->t('name') }}">
-                                @else
-                                    {{ $trustee->initials ?: mb_substr($trustee->t('name'), 0, 2) }}
+                @php
+                    $treeRoot = $governingTrustees->first();
+                    $treeOfficers = $governingTrustees->slice(1, 2)->values();
+                    $treeMembers = $governingTrustees->slice(3)->values();
+                @endphp
+
+                <div class="org-tree" aria-label="{{ __('section.trustees_title') }}">
+                    @if ($treeRoot)
+                        <div class="org-tier org-tier--root">
+                            <div class="org-node org-node--root">
+                                @if ($treeRoot->photo_url)
+                                    <img class="org-node-photo" src="{{ $treeRoot->photo_url }}" alt="{{ $treeRoot->t('name') }}">
                                 @endif
-                            </div>
-                            <div class="trustee-info">
-                                <div class="trustee-name">{{ $trustee->t('name') }}</div>
-                                <div class="trustee-role">{{ $trustee->t('role') }}</div>
-                                <div class="trustee-note">{{ $trustee->t('note') }}</div>
+                                <div class="org-node-body">
+                                    <div class="org-node-role">{{ $treeRoot->t('role') }}</div>
+                                    <div class="org-node-name">{{ $treeRoot->t('name') }}</div>
+                                    @if ($treeRoot->t('note'))
+                                        <div class="org-node-note">{{ $treeRoot->t('note') }}</div>
+                                    @endif
+                                </div>
                             </div>
                         </div>
-                    @endforeach
+                    @endif
+
+                    @if ($treeOfficers->isNotEmpty())
+                        <div class="org-connector-v" aria-hidden="true"></div>
+                        <div class="org-tier org-tier--officers">
+                            @foreach ($treeOfficers as $officer)
+                                <div class="org-branch">
+                                    <div class="org-node org-node--officer">
+                                        @if ($officer->photo_url)
+                                            <img class="org-node-photo" src="{{ $officer->photo_url }}" alt="{{ $officer->t('name') }}">
+                                        @endif
+                                        <div class="org-node-body">
+                                            <div class="org-node-role">{{ $officer->t('role') }}</div>
+                                            <div class="org-node-name">{{ $officer->t('name') }}</div>
+                                            @if ($officer->t('note'))
+                                                <div class="org-node-note">{{ $officer->t('note') }}</div>
+                                            @endif
+                                        </div>
+                                    </div>
+                                </div>
+                            @endforeach
+                        </div>
+                    @endif
+
+                    @if ($treeMembers->isNotEmpty())
+                        <div class="org-connector-v" aria-hidden="true"></div>
+                        <div class="org-tier org-tier--members">
+                            @foreach ($treeMembers as $member)
+                                <div class="org-branch">
+                                    <div class="org-node org-node--member">
+                                        @if ($member->photo_url)
+                                            <img class="org-node-photo" src="{{ $member->photo_url }}" alt="{{ $member->t('name') }}">
+                                        @endif
+                                        <div class="org-node-body">
+                                            <div class="org-node-role">{{ $member->t('role') }}</div>
+                                            <div class="org-node-name">{{ $member->t('name') }}</div>
+                                            @if ($member->t('note'))
+                                                <div class="org-node-note">{{ $member->t('note') }}</div>
+                                            @endif
+                                        </div>
+                                    </div>
+                                </div>
+                            @endforeach
+                        </div>
+                    @endif
                 </div>
 
                 @if ($pillars->isNotEmpty())

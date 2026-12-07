@@ -23,6 +23,7 @@ class ContentController extends Controller
         'flood_relief' => ['mr' => 'पूर मदत कार्य', 'en' => 'Flood Relief'],
         'education' => ['mr' => 'शिक्षण व प्रशिक्षण', 'en' => 'Education & Training'],
         'events' => ['mr' => 'कार्यक्रम व संमेलन', 'en' => 'Events & Gatherings'],
+        'other' => ['mr' => 'इतर उपक्रम', 'en' => 'Other Activities'],
     ];
 
     // --- Gallery ---
